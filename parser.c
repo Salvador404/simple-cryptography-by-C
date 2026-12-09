@@ -59,8 +59,44 @@ int main(){
 
 ///*************************************************************///
 
+enum STATE {
+    READING_NAME,
+    READING_AGE
+};
 
 
 
+
+int parser(const char *name , ){
+
+}
+
+
+
+int record_counter(const char *name  ){
+    FILE *file;
+    file=fopen(name,"r");
+    if (!file)
+        return -1;
+    long lines=0;
+    int ch;
+    int temp=-1;
+    while((ch=fgetc(file)) != EOF){
+        if (ch=='\n'){
+            lines++;
+            if (temp==-1){
+                temp=ch;
+            }else if(temp=='\n'){
+                lines--;
+            }
+            
+        }else{
+            temp=ch;
+        }
+        
+    }
+    if (ch != '\n')
+        lines++;
+}
 
 
