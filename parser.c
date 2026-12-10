@@ -9,7 +9,14 @@ struct Data{
     int age;
 };
 //---------------------------------------//
-int process(const char*,struct Data *);
+enum STATE {
+    READING_NAME,
+    READING_AGE
+};
+//---------------------------------------//
+int parser(const char*,struct Data*,size_t);
+//---------------------------------------//
+int record_counter(const char *);
 ///*************************************///
 
 
@@ -29,46 +36,75 @@ int main(){
         fprintf(stderr,"\nError in getting the file info!\n");
         exit(1);
     }
-    size_t file_size=file_info.st_size;
-    char *file_content=malloc(file_size);
-    if (!file_content){
+    int records=record_counter(name);
+    struct Data *list=malloc(records * sizeof(struct Data));
+    if (!list){
         fprintf(stderr,"\nError in allocating memmory(malloc Error)!\n");
         exit(1);
     }
-    char buffer[file_info.st_blksize];
-    size_t size;
-    size_t total=0;
-    do{
-        size=fread(buffer,sizeof(char),sizeof(buffer)/sizeof(char),file);
-        memcpy(file_content+total , buffer , size);
-        total+=size;
-    }while(size == file_info.st_blksize);
+    size_t size=10;//this part is temp bcs im going to find a better way insted of hardcoded buffer size
+    
+    if(parser(name, list, size)){}
+
+
     ///-----------
     
-    free(file_content);
+    free(list);
     return 0;
 }
 ///-------------------------------------------------------------///
 
 
 ///*************************************************************///
-//int process(const char *text , struct Data *data ){
-
-//};
-
-
-///*************************************************************///
-
-enum STATE {
-    READING_NAME,
-    READING_AGE
-};
 
 
 
 
-int parser(const char *name , ){
 
+int parser(const char *name ,struct Data *list, size_t buff_size ){
+    FILE *file;
+    file=fopen(name,"r");
+    if (!file){
+        return -1;
+    }
+    char buffer[buff_size];
+    char backup[2*buff_size +1];
+    size_t size;
+    int i=0;//counter
+        
+    size_t total=0;
+    enum STATE _state=READING_NAME;
+    do{
+        size=fread(buffer,sizeof(char),sizeof(buffer)/sizeof(char),file);    
+        char use_buff[buff_size+1];
+        strcpy(use_buff,buffer);use_buff[buff_size]='\0';
+        char *SWITCH=strstr(use_buff,":");
+        
+
+        if (!SWITCH){
+            strncat(backup,use_buff,buff_size); 
+        }else{
+            strncat(backup,use_buff,buff_size);
+            if (_state == READING_NAME){
+               list[i].name=malloc(21);
+               strcpy(list[i].name,backup);
+               _state=READING_AGE;
+               char *tmp=strstr(use_buff,"\n");
+               if (tmp==use_buff[buff_size]){
+
+               }
+            }else{
+                char **endptr;
+                list[i].age=strtol(backup,endptr,10);//Handel error later
+                _state=READING_NAME;
+            }
+             
+        }
+        
+        
+
+        total+=size;
+    }while(size==10);
 }
 
 
@@ -97,6 +133,7 @@ int record_counter(const char *name  ){
     }
     if (ch != '\n')
         lines++;
-}
+    rewind(file);
+};
 
 
