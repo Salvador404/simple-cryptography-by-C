@@ -17,6 +17,8 @@ enum STATE {
 int parser(const char*,struct Data*,size_t);
 //---------------------------------------//
 int record_counter(const char *);
+//---------------------------------------//
+char * pop_array(char*,char*);
 ///*************************************///
 
 
@@ -79,30 +81,27 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
         char use_buff[buff_size+1];
         strcpy(use_buff,buffer);use_buff[buff_size]='\0';
         char *SWITCH=strstr(use_buff,":");
-        
-
         if (!SWITCH){
             strncat(backup,use_buff,buff_size); 
         }else{
             strncat(backup,use_buff,buff_size);
             if (_state == READING_NAME){
                list[i].name=malloc(21);
+               char carry[2*buff_size];
                strcpy(list[i].name,backup);
                _state=READING_AGE;
-               char *tmp=strstr(use_buff,"\n");
-               if (tmp==use_buff[buff_size]){
+               char *endl=strstr(use_buff,"\n");
+               if (endl==use_buff[buff_size]){
 
                }
             }else{
                 char **endptr;
                 list[i].age=strtol(backup,endptr,10);//Handel error later
                 _state=READING_NAME;
+                i++;
             }
              
         }
-        
-        
-
         total+=size;
     }while(size==10);
 }
@@ -135,5 +134,18 @@ int record_counter(const char *name  ){
         lines++;
     rewind(file);
 };
+
+
+
+
+char * pop_array(char *array, char *point){
+    char temp[20];
+    strcpy(temp,array);
+    memset(array,0,strlen(array));
+    strcpy(array,point);
+    return array;
+}
+
+
 
 
