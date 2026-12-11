@@ -75,9 +75,11 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
     int i=0;//counter
         
     size_t total=0;
-    enum STATE _state=READING_NAME;
+    enum STATE State=READING_NAME;
     do{
         size=fread(buffer,sizeof(char),sizeof(buffer)/sizeof(char),file);    
+        
+
         char use_buff[buff_size+1];
         strcpy(use_buff,buffer);use_buff[buff_size]='\0';
         char *SWITCH=strstr(use_buff,":");
@@ -85,11 +87,11 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
             strncat(backup,use_buff,buff_size); 
         }else{
             strncat(backup,use_buff,buff_size);
-            if (_state == READING_NAME){
+            if (State == READING_NAME){
                list[i].name=malloc(21);
                char carry[2*buff_size];
                strcpy(list[i].name,backup);
-               _state=READING_AGE;
+               State=READING_AGE;
                char *endl=strstr(use_buff,"\n");
                if (endl==use_buff[buff_size]){
 
@@ -97,7 +99,7 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
             }else{
                 char **endptr;
                 list[i].age=strtol(backup,endptr,10);//Handel error later
-                _state=READING_NAME;
+                State=READING_NAME;
                 i++;
             }
              
@@ -145,6 +147,20 @@ char * pop_array(char *array, char *point){
     strcpy(array,point);
     return array;
 }
+
+
+
+int machin(char *buffer, struct Data *list,enum STATE State){
+    while(1){
+        if()
+    }
+}
+
+
+
+
+
+
 
 
 
