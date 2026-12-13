@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
@@ -14,13 +15,17 @@ enum STATE {
     READING_AGE
 };
 //---------------------------------------//
+int machine(char *,struct Data *,enum STATE , int* , char *);
+//---------------------------------------//
 int parser(const char*,struct Data*,size_t);
 //---------------------------------------//
 int record_counter(const char *);
 //---------------------------------------//
-char * pop_array(char*,char*);
+char *slice(char*,char*);
+//---------------------------------------//
+size_t pop_array(char*,char*);
 ///*************************************///
-#define NULL_CHAR '\n'
+
 
 
 
@@ -46,7 +51,10 @@ int main(){
     }
     size_t size=10;//this part is temp bcs im going to find a better way insted of hardcoded buffer size
     
-    if(parser(name, list, size)){}
+    if(!(parser(name, list, size))){
+        fprintf(stderr,"\nError in parser!\n");
+        exit(1);
+    }
 
 
     ///-----------
@@ -59,10 +67,6 @@ int main(){
 
 ///*************************************************************///
 
-
-
-
-
 int parser(const char *name ,struct Data *list, size_t buff_size ){
     FILE *file;
     file=fopen(name,"r");
@@ -70,10 +74,10 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
         return -1;
     }
     char buffer[buff_size];
-    //char backup[2*buff_size +1];
+    char backup[2*buff_size +1];
     size_t size;
     int i=0;//counter
-        
+    char *extend;   
     size_t total=0;
     enum STATE State=READING_NAME;
     do{
@@ -81,34 +85,19 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
         
 
         char use_buff[buff_size+1];
-        strcpy(use_buff,buffer);use_buff[buff_size]='\0';
+        strcpy(use_buff,buffer);
         char *SWITCH=strstr(use_buff,":");
         if (!SWITCH){
-            strncat(backup,use_buff,buff_size); 
-        }else{
             strncat(backup,use_buff,buff_size);
-            if (State == READING_NAME){
-               list[i].name=malloc(21);
-               char carry[2*buff_size];
-               strcpy(list[i].name,backup);
-               State=READING_AGE;
-               char *endl=strstr(use_buff,"\n");
-               if (endl==use_buff[buff_size]){
-
-               }
-            }else{
-                char **endptr;
-                list[i].age=strtol(backup,endptr,10);//Handel error later
-                State=READING_NAME;
-                i++;
-            }
-             
+        }else{
+            enum STATE tmp=READING_AGE;
+            machine(use_buff,list,tmp,&i,extend);
         }
         total+=size;
     }while(size==10);
 }
 
-
+///-------------------------------------------------------------///
 
 int record_counter(const char *name  ){
     FILE *file;
@@ -137,43 +126,61 @@ int record_counter(const char *name  ){
     rewind(file);
 };
 
+///-------------------------------------------------------------///
 
-
-
-char * pop_array(char *array, char *point){
+size_t  pop_array(char *array, char *point){
     char temp[20];
     strcpy(temp,array);
     memset(array,0,strlen(array));
-    strcpy(array,point);
-    return array;
+    strcpy(array,point+1);
+    return strlen(array);
 }
 
+///-------------------------------------------------------------///
 
-
-int machine(char *buffer, struct Data *list,enum STATE State, int *num,char *extend){
+int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char *extend){
+    enum STATE State_in=State_out;
     char backup[2*sizeof(buffer)+1];
     strncat(backup,extend,sizeof(extend));
     while(1){
-        if (State==READING_NAME){
+        if (State_in==READING_NAME){
             strncat(backup,buffer,sizeof(buffer));   
             char *point=strstr(backup,":");
-            
-            list[*num].name=malloc(sizeof(buffer)*2+1);
-            strcpy(list[*num].name,slice(backup,point));
+            if (point){
+                list[*num].name=malloc(sizeof(buffer)*2+1);
+                strcpy(list[*num].name,slice(backup,point));
+                size_t end=pop_array(backup,point);
+                State_in=READING_AGE;
+                if (strstr(backup,"\n")){
+                    continue;
+                }else{
+                    strncat(extend,backup,end);
+                    break;
+                }
+            }
             
         }else{
             strncat(backup,extend,sizeof(extend));
             char *point=strstr(backup,"\n");
-            char **endptr;
-            int age=strtol(slice(backup,point),endptr,10);
-            list[*num].age=age;
+            if (point){
+                char **endptr;
+                int age=strtol(slice(backup,point),endptr,10);
+                list[*num].age=age;
+                int end=pop_array(backup,point);
+                State_in=READING_NAME;
+                (*num)++;
+                if(strstr(backup,":")){
+                    continue;
+                }else{
+                    strncat(extend,backup,end);
+                    break;
+                }
+            }
         }
     }
 }
 
-
-
-
+///-------------------------------------------------------------///
 
 char *slice(char *src ,char *des){
     char *pack;
@@ -181,3 +188,5 @@ char *slice(char *src ,char *des){
     memcpy(pack,src,len);
     return pack;
 }
+
+///*************************************************************///
