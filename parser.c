@@ -20,7 +20,7 @@ int record_counter(const char *);
 //---------------------------------------//
 char * pop_array(char*,char*);
 ///*************************************///
-
+#define NULL_CHAR '\n'
 
 
 
@@ -70,7 +70,7 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
         return -1;
     }
     char buffer[buff_size];
-    char backup[2*buff_size +1];
+    //char backup[2*buff_size +1];
     size_t size;
     int i=0;//counter
         
@@ -150,9 +150,24 @@ char * pop_array(char *array, char *point){
 
 
 
-int machin(char *buffer, struct Data *list,enum STATE State){
+int machine(char *buffer, struct Data *list,enum STATE State, int *num,char *extend){
+    char backup[2*sizeof(buffer)+1];
+    strncat(backup,extend,sizeof(extend));
     while(1){
-        if()
+        if (State==READING_NAME){
+            strncat(backup,buffer,sizeof(buffer));   
+            char *point=strstr(backup,":");
+            
+            list[*num].name=malloc(sizeof(buffer)*2+1);
+            strcpy(list[*num].name,slice(backup,point));
+            
+        }else{
+            strncat(backup,extend,sizeof(extend));
+            char *point=strstr(backup,"\n");
+            char **endptr;
+            int age=strtol(slice(backup,point),endptr,10);
+            list[*num].age=age;
+        }
     }
 }
 
@@ -160,8 +175,9 @@ int machin(char *buffer, struct Data *list,enum STATE State){
 
 
 
-
-
-
-
-
+char *slice(char *src ,char *des){
+    char *pack;
+    int len=src - des -1;
+    memcpy(pack,src,len);
+    return pack;
+}
