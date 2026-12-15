@@ -21,7 +21,7 @@ int parser(const char*,struct Data*,size_t);
 //---------------------------------------//
 int record_counter(const char *);
 //---------------------------------------//
-char *slice(char*,char*);
+int slice(char*,char*,char *,size_t);
 //---------------------------------------//
 size_t pop_array(char*,char*);
 ///*************************************///
@@ -161,8 +161,13 @@ int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char 
             strncat(backup,buffer,sizeof(buffer));   
             char *point=strstr(backup,":");
             if (point){
+                size_t unit_size=2*sizeof(buffer)+1;
+                char unit[unit_size];
+                if (!(slice(backup,point,unit,unit_size))){
+                    return 0;//error
+                }
                 list[*num].name=malloc(sizeof(buffer)*2+1);
-                strcpy(list[*num].name,slice(backup,point));
+                strcpy(list[*num].name,unit);
                 size_t end=pop_array(backup,point);
                 State_in=READING_AGE;
                 if (strstr(backup,"\n")){
@@ -178,7 +183,12 @@ int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char 
             char *point=strstr(backup,"\n");
             if (point){
                 char **endptr;
-                int age=strtol(slice(backup,point),endptr,10);
+                size_t unit_size=2*sizeof(buffer)+1;
+                char unit[unit_size]; 
+                if (!(slice(backup,point,unit,unit_size))){
+                    return 0;//error
+                };
+                int age=strtol(unit,endptr,10);
                 list[*num].age=age;
                 int end=pop_array(backup,point);
                 State_in=READING_NAME;
@@ -196,11 +206,13 @@ int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char 
 
 ///-------------------------------------------------------------///
 
-char *slice(char *src ,char *des){
-    char *pack;
-    int len=src - des -1;
-    memcpy(pack,src,len);
-    return pack;
+int slice(char *src ,char *des,char *out,size_t size_out){
+    int len=des-src;
+    if (len < 0 || len <=size_out) 
+        return 0;
+    memcpy(out,src,len);
+    out[len]='\0';
+    return 1;
 }
 
 ///*************************************************************///
