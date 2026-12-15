@@ -44,6 +44,10 @@ int main(){
         exit(1);
     }
     int records=record_counter(name);
+    if (records==-1){
+        fprintf(stderr,"\nError in counting records!\n");
+        exit(1);
+    }
     struct Data *list=malloc(records * sizeof(struct Data));
     if (!list){
         fprintf(stderr,"\nError in allocating memmory(malloc Error)!\n");
@@ -77,7 +81,7 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
     char backup[2*buff_size +1];
     size_t size;
     int i=0;//counter
-    char *extend;   
+    char extend[21];   
     size_t total=0;
     enum STATE State=READING_NAME;
     do{
@@ -99,31 +103,42 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
 
 ///-------------------------------------------------------------///
 
-int record_counter(const char *name  ){
+int  record_counter(const char *name  ){
     FILE *file;
     file=fopen(name,"r");
     if (!file)
         return -1;
-    long lines=0;
+    int lines=0;
     int ch;
-    int temp=-1;
+    int temp[2]={-1,-1};
     while((ch=fgetc(file)) != EOF){
-        if (ch=='\n'){
-            lines++;
-            if (temp==-1){
-                temp=ch;
-            }else if(temp=='\n'){
-                lines--;
-            }
-            
+        if(temp[0]==-1){
+            temp[0]=ch;
+            continue;
+        }else if(temp[0]!=-1 &&temp[1]==-1) {
+            temp[1]=ch;
+            if (temp[0]!=temp[1] && temp[1]=='\n')
+                lines++;
+            continue;
         }else{
-            temp=ch;
+            int tmp=temp[1];
+            temp[1]=ch;
+            temp[0]=tmp;
         }
-        
+        if(temp[0]!=temp[1] && temp[1]=='\n'){
+            lines ++;
+        }
     }
-    if (ch != '\n')
-        lines++;
-    rewind(file);
+    if (temp[0]==-1)
+        goto Empty;        
+    if (temp[1]!='\n')
+        lines ++;
+
+    fclose(file);
+    return lines;
+Empty:
+    fclose(file);
+    return -2;
 };
 
 ///-------------------------------------------------------------///
