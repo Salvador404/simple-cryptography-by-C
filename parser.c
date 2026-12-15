@@ -144,10 +144,9 @@ Empty:
 ///-------------------------------------------------------------///
 
 size_t  pop_array(char *array, char *point){
-    char temp[20];
-    strcpy(temp,array);
-    memset(array,0,strlen(array));
-    strcpy(array,point+1);
+    char temp[21];
+    strcpy(temp,point+1);
+    strcpy(array,temp);
     return strlen(array);
 }
 
