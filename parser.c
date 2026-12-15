@@ -109,9 +109,13 @@ int  record_counter(const char *name  ){
     if (!file)
         return -1;
     int lines=0;
+    int ch_count=0;
     int ch;
     int temp[2]={-1,-1};
     while((ch=fgetc(file)) != EOF){
+        if (ch!='\n'){
+            ch_count++;
+        }
         if(temp[0]==-1){
             temp[0]=ch;
             continue;
@@ -125,15 +129,15 @@ int  record_counter(const char *name  ){
             temp[1]=ch;
             temp[0]=tmp;
         }
-        if(temp[0]!=temp[1] && temp[1]=='\n'){
+        if(temp[0]!='\n' && temp[1]=='\n'){
             lines ++;
         }
     }
-    if (temp[0]==-1)
-        goto Empty;        
+    if (temp[0]==-1 ||temp[1]==-1 || ch_count<3)
+        goto Empty;
     if (temp[1]!='\n')
         lines ++;
-
+    
     fclose(file);
     return lines;
 Empty:
@@ -208,7 +212,7 @@ int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char 
 
 int slice(char *src ,char *des,char *out,size_t size_out){
     int len=des-src;
-    if (len < 0 || len <=size_out) 
+    if (len < 0 || len >= size_out) 
         return 0;
     memcpy(out,src,len);
     out[len]='\0';
