@@ -11,11 +11,11 @@ struct Data{
 };
 //---------------------------------------//
 enum STATE {
-    READING_NAME,
-    READING_AGE
+    STATE_NAME,
+    STATE_AGE
 };
 //---------------------------------------//
-int machine(char *,struct Data *,enum STATE , int* , char *,size_t);
+int machine(char *,struct Data *, int* , char *,size_t);
 //---------------------------------------//
 int parser(const char*,struct Data*,size_t);
 //---------------------------------------//
@@ -83,21 +83,18 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
     int i=0;//counter
     size_t extend_size=2*buff_size+1;
     char extend[extend_size];extend[0]='\0';   
-    enum STATE State=READING_NAME;
+    //enum STATE State=READING_NAME;
     do{
         size=fread(buffer,sizeof(char),sizeof(buffer)/sizeof(char),file);    
         
 
         char use_buff[buff_size+1];
         memcpy(use_buff,buffer,size);use_buff[size]='\0';
-        char *SWITCH=strstr(use_buff,":");
-        if (!SWITCH){
-            strncat(extend,use_buff,buff_size);
-        }else{
-            enum STATE tmp=READING_AGE;
-            machine(use_buff,list,tmp,&i,extend,extend_size);
-        }
+            
+        machine(use_buff,list,tmp,&i,extend,extend_size);
+        
     }while(size==10);
+    fclose(file);
 }
 
 ///-------------------------------------------------------------///
@@ -155,8 +152,62 @@ size_t  pop_array(char *array, char *point){
 
 ///-------------------------------------------------------------///
 
-int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char *extend,size_t ex_size){
-    enum STATE State_in=State_out;
+int machine(char *buffer, struct Data *list, int *num, char *extend, size_t ex_size){
+    enum STATE State_in;
+    int case_state=-1;
+    size_t unit_size=21;
+    char unit[unit_size];
+    while(1){
+        char *Switch_t=strstr(buffer,":");  
+        char *Switch_n=strstr(buffer,"\n");  
+        
+        while(1){
+
+            if (!Switch_t && !Switch_n){
+                case_state=1;
+            }else if(Switch_t && !Switch_n){
+                case_state=2;
+            }else if (!Switch_t && Switch_n){
+                case_state=3;
+            }else{
+                case_state=4;
+            }
+
+            switch (case_state){
+                case 1:
+                    strncat(extend,buffer,strlen(buffer));            
+                    break;
+                
+                case 2:
+                    if (!(slice(buffer, Switch_t, unit, unit_size))){
+                        return 0;//error
+                    }
+                    list[*num].name=malloc(strlen(unit));
+                    memcpy(list[*num].name,unit,strlen(unit));
+                    continue;
+                
+                case 3:
+                    if (!(slice(buffer,Switch_n,unit,unit_size))){
+                        return 0;//error
+                    }
+                    char **endptr;
+                    int Age=strtol(unit,endptr,10);
+                    list[*num].age=Age;
+                    (*num)++;
+
+                case 4:
+            }
+        }
+    
+
+
+    }
+
+
+
+
+}
+/*  //first version of state machine //
     char backup[2*sizeof(buffer)+1];
     strncat(backup,extend,strlen(extend));
     while(1){
@@ -205,7 +256,7 @@ int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char 
             }
         }
     }
-}
+    */
 
 ///-------------------------------------------------------------///
 
