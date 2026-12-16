@@ -15,7 +15,7 @@ enum STATE {
     READING_AGE
 };
 //---------------------------------------//
-int machine(char *,struct Data *,enum STATE , int* , char *);
+int machine(char *,struct Data *,enum STATE , int* , char *,size_t);
 //---------------------------------------//
 int parser(const char*,struct Data*,size_t);
 //---------------------------------------//
@@ -77,27 +77,26 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
     if (!file){
         return -1;
     }
-    char buffer[buff_size];
-    char backup[2*buff_size +1];
+    char buffer[buff_size];///------->main buffer
+    //char backup[2*buff_size +1];
     size_t size;
     int i=0;//counter
-    char extend[21];   
-    size_t total=0;
+    size_t extend_size=2*buff_size+1;
+    char extend[extend_size];extend[0]='\0';   
     enum STATE State=READING_NAME;
     do{
         size=fread(buffer,sizeof(char),sizeof(buffer)/sizeof(char),file);    
         
 
         char use_buff[buff_size+1];
-        strcpy(use_buff,buffer);
+        memcpy(use_buff,buffer,size);use_buff[size]='\0';
         char *SWITCH=strstr(use_buff,":");
         if (!SWITCH){
-            strncat(backup,use_buff,buff_size);
+            strncat(extend,use_buff,buff_size);
         }else{
             enum STATE tmp=READING_AGE;
-            machine(use_buff,list,tmp,&i,extend);
+            machine(use_buff,list,tmp,&i,extend,extend_size);
         }
-        total+=size;
     }while(size==10);
 }
 
@@ -156,13 +155,13 @@ size_t  pop_array(char *array, char *point){
 
 ///-------------------------------------------------------------///
 
-int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char *extend){
+int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char *extend,size_t ex_size){
     enum STATE State_in=State_out;
     char backup[2*sizeof(buffer)+1];
-    strncat(backup,extend,sizeof(extend));
+    strncat(backup,extend,strlen(extend));
     while(1){
         if (State_in==READING_NAME){
-            strncat(backup,buffer,sizeof(buffer));   
+            strncat(backup,buffer,strlen(buffer));   
             char *point=strstr(backup,":");
             if (point){
                 size_t unit_size=2*sizeof(buffer)+1;
@@ -183,7 +182,7 @@ int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char 
             }
             
         }else{
-            strncat(backup,extend,sizeof(extend));
+            strncat(backup,extend,strlen(extend));
             char *point=strstr(backup,"\n");
             if (point){
                 char **endptr;
@@ -212,7 +211,7 @@ int machine(char *buffer, struct Data *list,enum STATE State_out, int *num,char 
 
 int slice(char *src ,char *des,char *out,size_t size_out){
     int len=des-src;
-    if (len < 0 || len >= size_out) 
+    if (len < 0 || (size_t)len >= size_out) 
         return 0;
     memcpy(out,src,len);
     out[len]='\0';
