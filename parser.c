@@ -159,7 +159,6 @@ size_t  pop_array(char *array, char *point){
 ///-------------------------------------------------------------///
 
 int machine(char *buffer, struct Data *list, int *num, char *extend, size_t ex_size){
-    //enum STATE State_in;
     int case_state=-1;
     size_t unit_size=21;
     char unit[unit_size];
@@ -167,17 +166,14 @@ int machine(char *buffer, struct Data *list, int *num, char *extend, size_t ex_s
    
     strcpy(working_buffer,extend);
     strncat(working_buffer,buffer,strlen(buffer));
-    extend[0]='\n';
- while(1){
-       /* char temp[21];
-        strcpy(temp,buffer);
-        strcpy(buffer,extend);
-        strncat(buffer,temp,strlen(temp));
-        */
+    extend[0]='\0';
+    while(1){
+       
         char *Switch_t=strstr(working_buffer,":");  
         char *Switch_n=strstr(working_buffer,"\n");  
-        //int flag=0; 
-        while(1){
+        int flag=0; 
+        
+        do{
             
             if (!Switch_t && !Switch_n){
                 case_state=1;
@@ -186,20 +182,21 @@ int machine(char *buffer, struct Data *list, int *num, char *extend, size_t ex_s
             }else if (!Switch_t && Switch_n){
                 case_state=3;
             }else{
-                case_state=4;
+                if (Switch_t < Switch_n) { case_state=2; }
+                else{ case_state=3; }
             }
 
             switch (case_state){
                 case 1:
                     strncat(extend,working_buffer,strlen(working_buffer));            
-                    //flag=1;
-                    return 1;
+                    flag=1;
+                    continue;
                 
                 case 2:
                     if (!(slice(working_buffer, Switch_t, unit, unit_size))){
                         return 0;//error
                     }
-                    list[*num].name=malloc(strlen(unit));
+                    list[*num].name=malloc(strlen(unit)+1);
                     strcpy(list[*num].name,unit);
                     pop_array(working_buffer,Switch_t);
                     
@@ -219,18 +216,10 @@ int machine(char *buffer, struct Data *list, int *num, char *extend, size_t ex_s
                         pop_array(working_buffer,Switch_n);
                         continue;
                     }
-
-                case 4:
-                    if (Switch_t < Switch_n){
-                        case_state=2;
-                    }else {
-                        case_state=3;
-                    }
-                   continue; 
-
+                
             }
                 
-        }
+        }while(!flag);
         
 
     }
