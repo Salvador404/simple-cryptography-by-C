@@ -10,10 +10,10 @@ struct Data{
     int age;
 };
 //---------------------------------------//
-enum STATE {
+/*enum STATE {
     STATE_NAME,
     STATE_AGE
-};
+    };*/
 //---------------------------------------//
 int machine(char *,struct Data *, int* , char *,size_t);
 //---------------------------------------//
@@ -22,6 +22,8 @@ int parser(const char*,struct Data*,size_t);
 int record_counter(const char *);
 //---------------------------------------//
 int slice(char*,char*,char *,size_t);
+//---------------------------------------//
+void printer(struct Data*,int);
 //---------------------------------------//
 size_t pop_array(char*,char*);
 ///*************************************///
@@ -59,7 +61,8 @@ int main(){
         fprintf(stderr,"\nError in parser!\n");
         exit(1);
     }
-
+    
+    printer(list,records);
 
     ///-----------
     
@@ -81,7 +84,7 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
     //char backup[2*buff_size +1];
     size_t size;
     int i=0;//counter
-    size_t extend_size=2*buff_size+1;
+    size_t extend_size=2*buff_size+2;
     char extend[extend_size];extend[0]='\0';   
     //enum STATE State=READING_NAME;
     do{
@@ -91,10 +94,13 @@ int parser(const char *name ,struct Data *list, size_t buff_size ){
         char use_buff[buff_size+1];
         memcpy(use_buff,buffer,size);use_buff[size]='\0';
             
-        machine(use_buff,list,tmp,&i,extend,extend_size);
+        machine(use_buff,list,&i,extend,extend_size);
         
     }while(size==10);
+
+    
     fclose(file);
+    return 1;
 }
 
 ///-------------------------------------------------------------///
@@ -153,16 +159,26 @@ size_t  pop_array(char *array, char *point){
 ///-------------------------------------------------------------///
 
 int machine(char *buffer, struct Data *list, int *num, char *extend, size_t ex_size){
-    enum STATE State_in;
+    //enum STATE State_in;
     int case_state=-1;
     size_t unit_size=21;
     char unit[unit_size];
-    while(1){
-        char *Switch_t=strstr(buffer,":");  
-        char *Switch_n=strstr(buffer,"\n");  
-        
+    char working_buffer[2*ex_size+1];
+   
+    strcpy(working_buffer,extend);
+    strncat(working_buffer,buffer,strlen(buffer));
+    extend[0]='\n';
+ while(1){
+       /* char temp[21];
+        strcpy(temp,buffer);
+        strcpy(buffer,extend);
+        strncat(buffer,temp,strlen(temp));
+        */
+        char *Switch_t=strstr(working_buffer,":");  
+        char *Switch_n=strstr(working_buffer,"\n");  
+        //int flag=0; 
         while(1){
-
+            
             if (!Switch_t && !Switch_n){
                 case_state=1;
             }else if(Switch_t && !Switch_n){
@@ -175,36 +191,49 @@ int machine(char *buffer, struct Data *list, int *num, char *extend, size_t ex_s
 
             switch (case_state){
                 case 1:
-                    strncat(extend,buffer,strlen(buffer));            
-                    break;
+                    strncat(extend,working_buffer,strlen(working_buffer));            
+                    //flag=1;
+                    return 1;
                 
                 case 2:
-                    if (!(slice(buffer, Switch_t, unit, unit_size))){
+                    if (!(slice(working_buffer, Switch_t, unit, unit_size))){
                         return 0;//error
                     }
                     list[*num].name=malloc(strlen(unit));
-                    memcpy(list[*num].name,unit,strlen(unit));
+                    strcpy(list[*num].name,unit);
+                    pop_array(working_buffer,Switch_t);
+                    
                     continue;
                 
                 case 3:
-                    if (!(slice(buffer,Switch_n,unit,unit_size))){
+                    if (!(slice(working_buffer,Switch_n,unit,unit_size))){
                         return 0;//error
                     }
-                    char **endptr;
-                    int Age=strtol(unit,endptr,10);
-                    list[*num].age=Age;
-                    (*num)++;
+                    char *endptr;
+                    int Age=strtol(unit,&endptr,10);
+                    if(endptr==unit){
+                        return 0;//error
+                    }else{
+                        list[*num].age=Age;
+                        (*num)++;
+                        pop_array(working_buffer,Switch_n);
+                        continue;
+                    }
 
                 case 4:
-            }
-        }
-    
+                    if (Switch_t < Switch_n){
+                        case_state=2;
+                    }else {
+                        case_state=3;
+                    }
+                   continue; 
 
+            }
+                
+        }
+        
 
     }
-
-
-
 
 }
 /*  //first version of state machine //
@@ -269,4 +298,15 @@ int slice(char *src ,char *des,char *out,size_t size_out){
     return 1;
 }
 
-///*************************************************************///
+///*************************************************************/// 
+/// a function for checking entry vallidation and main health(fk it .just a printer XD)///
+void printer(struct Data *list,int count){
+    printf("%c",'\n');
+    for ( int i=0 ; i<count ; i++ ){
+        printf("%s",list[i].name);
+        printf("%4c",':');
+        printf("%d\n",list[i].age);
+    }
+
+}
+///*************************************************************/// 
