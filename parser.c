@@ -10,10 +10,7 @@ struct Data{
     int age;
 };
 //---------------------------------------//
-/*enum STATE {
-    STATE_NAME,
-    STATE_AGE
-    };*/
+
 //---------------------------------------//
 int machine(char *,struct Data *, int* , char *,size_t);
 //---------------------------------------//
@@ -167,13 +164,15 @@ int machine(char *buffer, struct Data *list, int *num, char *extend, size_t ex_s
     strcpy(working_buffer,extend);
     strncat(working_buffer,buffer,strlen(buffer));
     extend[0]='\0';
-    while(1){
+    //while(1){
        
-        char *Switch_t=strstr(working_buffer,":");  
-        char *Switch_n=strstr(working_buffer,"\n");  
+        //char *Switch_t=strstr(working_buffer,":");  
+        //char *Switch_n=strstr(working_buffer,"\n");  
         int flag=0; 
         
         do{
+            char *Switch_t=strstr(working_buffer,":");  
+            char *Switch_n=strstr(working_buffer,"\n");  
             
             if (!Switch_t && !Switch_n){
                 case_state=1;
@@ -222,7 +221,7 @@ int machine(char *buffer, struct Data *list, int *num, char *extend, size_t ex_s
         }while(!flag);
         
 
-    }
+    //}
 
 }
 /*  //first version of state machine //
